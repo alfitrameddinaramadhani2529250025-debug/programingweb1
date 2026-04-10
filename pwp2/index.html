@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BMKG — Badan Meteorologi, Klimatologi, dan Geofisika</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-deep: #0a2342;
+      --blue-mid: #1356a8;
+      --blue-sky: #2196f3;
+      --blue-light: #e3f2fd;
+      --teal: #00bcd4;
+      --orange: #ff6d00;
+      --yellow: #ffc107;
+      --green: #43a047;
+      --red: #e53935;
+      --white: #ffffff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-400: #94a3b8;
+      --gray-600: #475569;
+      --gray-800: #1e293b;
+      --font: 'Plus Jakarta Sans', sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--blue-deep);
+      color: rgba(255,255,255,.65);
+      font-size: .72rem;
+      letter-spacing: .04em;
+      padding: .45rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .topbar a { color: rgba(255,255,255,.65); text-decoration: none; margin-left: 1rem; }
+    .topbar a:hover { color: #fff; }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 100%);
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .logo-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--white);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    .logo-icon svg { width: 38px; height: 38px; }
+    .logo-text h1 { font-size: 1.35rem; font-weight: 800; color: #fff; letter-spacing: -.01em; }
+    .logo-text p { font-size: .72rem; color: rgba(255,255,255,.7); letter-spacing: .03em; margin-top: .1rem; }
+
+    nav { display: flex; gap: .25rem; }
+    nav a {
+      color: rgba(255,255,255,.8);
+      text-decoration: none;
+      font-size: .82rem;
+      font-weight: 600;
+      padding: .5rem .85rem;
+      border-radius: 8px;
+      transition: background .2s, color .2s;
+    }
+    nav a:hover { background: rgba(255,255,255,.15); color: #fff; }
+    nav a.active { background: var(--teal); color: #fff; }
+
+    /* ── HERO WEATHER STRIP ── */
+    .hero-strip {
+      background: linear-gradient(90deg, #0d47a1, #1565c0, #0277bd);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      overflow-x: auto;
+      border-bottom: 3px solid var(--teal);
+    }
+    .hero-city {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 110px;
+      color: #fff;
+    }
+    .hero-city .city-name { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.65); }
+    .hero-city .city-temp { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+    .hero-city .city-temp sup { font-size: 1rem; font-weight: 600; vertical-align: super; }
+    .hero-city .city-cond { font-size: .75rem; color: rgba(255,255,255,.8); margin-top: .2rem; }
+    .hero-city .city-icon { font-size: 2rem; margin-bottom: .3rem; }
+    .divider-v { width: 1px; background: rgba(255,255,255,.2); height: 60px; flex-shrink: 0; }
+
+    /* ── ALERT BANNER ── */
+    .alert-banner {
+      background: linear-gradient(90deg, #b71c1c, #c62828);
+      color: #fff;
+      padding: .75rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: .82rem;
+      font-weight: 600;
+      animation: pulse-bg 3s ease-in-out infinite;
+    }
+    @keyframes pulse-bg {
+      0%, 100% { background: linear-gradient(90deg, #b71c1c, #c62828); }
+      50% { background: linear-gradient(90deg, #c62828, #d32f2f); }
+    }
+    .alert-badge {
+      background: #fff;
+      color: #b71c1c;
+      font-size: .68rem;
+      font-weight: 800;
+      padding: .2rem .5rem;
+      border-radius: 4px;
+      letter-spacing: .05em;
+      flex-shrink: 0;
+    }
+    .alert-scroll { overflow: hidden; white-space: nowrap; flex: 1; }
+    .alert-scroll span {
+      display: inline-block;
+      animation: marquee 28s linear infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 2rem;
+    }
+
+    /* ── SECTION TITLES ── */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+      letter-spacing: -.01em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .section-title::before {
+      content: '';
+      display: block;
+      width: 4px;
+      height: 18px;
+      background: var(--teal);
+      border-radius: 2px;
+    }
+
+    /* ── CUACA HARIAN CARD ── */
+    .weather-main {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .weather-main-header {
+      background: linear-gradient(135deg, #1976d2, #0288d1);
+      padding: 1.5rem;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .weather-main-header .location { font-size: .8rem; opacity: .75; letter-spacing: .04em; }
+    .weather-main-header .city { font-size: 1.5rem; font-weight: 800; margin: .2rem 0; }
+    .weather-main-header .date { font-size: .78rem; opacity: .7; font-family: var(--mono); }
+    .weather-main-header .big-temp { font-size: 4.5rem; font-weight: 800; line-height: 1; }
+    .weather-main-header .big-temp sup { font-size: 1.5rem; vertical-align: super; }
+    .weather-main-header .cond-label { font-size: .9rem; opacity: .85; margin-top: .3rem; }
+    .weather-details {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+    .weather-detail-item {
+      padding: 1.1rem 1rem;
+      border-right: 1px solid var(--gray-100);
+      border-top: 1px solid var(--gray-100);
+      text-align: center;
+    }
+    .weather-detail-item:last-child { border-right: none; }
+    .weather-detail-item .d-label { font-size: .68rem; color: var(--gray-400); letter-spacing: .05em; text-transform: uppercase; margin-bottom: .35rem; }
+    .weather-detail-item .d-value { font-size: 1.2rem; font-weight: 700; color: var(--blue-deep); }
+    .weather-detail-item .d-unit { font-size: .7rem; color: var(--gray-400); font-family: var(--mono); }
+
+    /* ── FORECAST ROW ── */
+    .forecast-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .forecast-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 1rem .75rem;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .forecast-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+    .forecast-card.today { background: linear-gradient(135deg, var(--blue-mid), var(--blue-sky)); color: #fff; }
+    .forecast-card .f-day { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--gray-400); margin-bottom: .5rem; }
+    .forecast-card.today .f-day { color: rgba(255,255,255,.75); }
+    .forecast-card .f-icon { font-size: 2rem; margin: .3rem 0; }
+    .forecast-card .f-temp-hi { font-size: 1.3rem; font-weight: 800; color: var(--blue-deep); }
+    .forecast-card.today .f-temp-hi { color: #fff; }
+    .forecast-card .f-temp-lo { font-size: .82rem; color: var(--gray-400); font-weight: 500; }
+    .forecast-card.today .f-temp-lo { color: rgba(255,255,255,.7); }
+    .forecast-card .f-cond { font-size: .68rem; color: var(--gray-600); margin-top: .3rem; }
+    .forecast-card.today .f-cond { color: rgba(255,255,255,.8); }
+
+    /* ── GEMPA TERKINI ── */
+    .quake-card {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .quake-card-header {
+      background: linear-gradient(135deg, #37474f, #546e7a);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .quake-card-header h3 { font-size: 1rem; font-weight: 700; }
+    .quake-card-header .badge { background: var(--orange); font-size: .65rem; font-weight: 800; padding: .2rem .5rem; border-radius: 4px; letter-spacing: .04em; }
+    .quake-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: .9rem 1.5rem;
+      border-bottom: 1px solid var(--gray-100);
+      transition: background .15s;
+    }
+    .quake-item:last-child { border-bottom: none; }
+    .quake-item:hover { background: var(--gray-50); }
+    .quake-mag {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .mag-low { background: var(--green); }
+    .mag-mid { background: var(--yellow); color: #333; }
+    .mag-high { background: var(--red); }
+    .quake-info .qi-loc { font-size: .85rem; font-weight: 700; color: var(--gray-800); }
+    .quake-info .qi-time { font-size: .72rem; color: var(--gray-400); font-family: var(--mono); margin-top: .2rem; }
+    .quake-info .qi-depth { font-size: .72rem; color: var(--gray-600); margin-top: .1rem; }
+    .quake-arrow { margin-left: auto; color: var(--gray-400); font-size: 1.2rem; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {}
+    .uv-card {
+      background: linear-gradient(135deg, #e65100, #f57c00);
+      border-radius: 20px;
+      padding: 1.5rem;
+      color: #fff;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .uv-card::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+    }
+    .uv-card .uv-label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+    .uv-card .uv-num { font-size: 4rem; font-weight: 800; line-height: 1.1; }
+    .uv-card .uv-level { font-size: 1.1rem; font-weight: 700; }
+    .uv-card .uv-tip { font-size: .75rem; opacity: .85; margin-top: .5rem; line-height: 1.5; }
+
+    .quality-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+      margin-bottom: 1.5rem;
+    }
+    .aqi-bar-wrap { margin: .75rem 0; }
+    .aqi-bar-label { display: flex; justify-content: space-between; font-size: .75rem; color: var(--gray-600); margin-bottom: .35rem; }
+    .aqi-bar-track { height: 8px; background: var(--gray-200); border-radius: 99px; overflow: hidden; }
+    .aqi-bar-fill { height: 100%; border-radius: 99px; }
+
+    .iklim-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+      margin-bottom: 1.5rem;
+    }
+    .iklim-row { display: flex; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--gray-100); }
+    .iklim-row:last-child { border-bottom: none; }
+    .iklim-row .ik-label { font-size: .8rem; color: var(--gray-600); }
+    .iklim-row .ik-val { font-size: .88rem; font-weight: 700; color: var(--blue-deep); font-family: var(--mono); }
+
+    .news-card {
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+    }
+    .news-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--gray-100);
+      align-items: flex-start;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .news-item:last-child { border-bottom: none; }
+    .news-item:hover { background: var(--gray-50); }
+    .news-dot { width: 8px; height: 8px; background: var(--blue-sky); border-radius: 50%; flex-shrink: 0; margin-top: .4rem; }
+    .news-text .nt-title { font-size: .82rem; font-weight: 700; color: var(--gray-800); line-height: 1.4; }
+    .news-text .nt-date { font-size: .68rem; color: var(--gray-400); font-family: var(--mono); margin-top: .2rem; }
+
+    /* ── WIND MAP CARD ── */
+    .wind-card {
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+      margin-bottom: 1.5rem;
+    }
+    .wind-map {
+      background: linear-gradient(160deg, #0d1b2a, #1a3a5c, #0d47a1);
+      height: 180px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wind-map .wm-label { color: rgba(255,255,255,.3); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+    /* Decorative wind lines */
+    .wind-line {
+      position: absolute;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,188,212,.4), transparent);
+      animation: wind-flow 4s linear infinite;
+    }
+    @keyframes wind-flow {
+      0% { transform: translateX(-100%); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(100%); opacity: 0; }
+    }
+    .wind-info { padding: 1rem 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .wind-stat .ws-label { font-size: .68rem; color: var(--gray-400); text-transform: uppercase; letter-spacing: .05em; }
+    .wind-stat .ws-val { font-size: 1.1rem; font-weight: 700; color: var(--blue-deep); font-family: var(--mono); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--blue-deep);
+      color: rgba(255,255,255,.6);
+      text-align: center;
+      padding: 2rem;
+      font-size: .75rem;
+      line-height: 1.8;
+      margin-top: 2rem;
+    }
+    footer strong { color: rgba(255,255,255,.9); }
+    footer .footer-links { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: .75rem; flex-wrap: wrap; }
+    footer .footer-links a { color: rgba(255,255,255,.6); text-decoration: none; }
+    footer .footer-links a:hover { color: #fff; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .main-wrap { grid-template-columns: 1fr; padding: 1rem; }
+      .forecast-row { grid-template-columns: repeat(3, 1fr); }
+      nav { display: none; }
+      .weather-details { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span>Kamis, 10 April 2025 &nbsp;|&nbsp; <strong style="color:#fff">Selamat datang di BMKG</strong></span>
+  <div>
+    <a href="#">EN</a>
+    <a href="#">Hubungi Kami</a>
+    <a href="#">Sitemap</a>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="19" cy="19" r="18" fill="#0a2342"/>
+        <circle cx="19" cy="19" r="10" stroke="#2196f3" stroke-width="2" fill="none"/>
+        <circle cx="19" cy="19" r="4" fill="#00bcd4"/>
+        <line x1="19" y1="1" x2="19" y2="9" stroke="#2196f3" stroke-width="2" stroke-linecap="round"/>
+        <line x1="19" y1="29" x2="19" y2="37" stroke="#2196f3" stroke-width="2" stroke-linecap="round"/>
+        <line x1="1" y1="19" x2="9" y2="19" stroke="#2196f3" stroke-width="2" stroke-linecap="round"/>
+        <line x1="29" y1="19" x2="37" y2="19" stroke="#2196f3" stroke-width="2" stroke-linecap="round"/>
+        <line x1="5" y1="5" x2="11" y2="11" stroke="#00bcd4" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="27" y1="27" x2="33" y2="33" stroke="#00bcd4" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="33" y1="5" x2="27" y2="11" stroke="#00bcd4" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="5" y1="33" x2="11" y2="27" stroke="#00bcd4" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <h1>BMKG</h1>
+      <p>BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA</p>
+    </div>
+  </div>
+  <nav>
+    <a href="#" class="active">Cuaca</a>
+    <a href="#">Iklim</a>
+    <a href="#">Gempa &amp; Tsunami</a>
+    <a href="#">Kualitas Udara</a>
+    <a href="#">Maritim</a>
+    <a href="#">Penerbangan</a>
+  </nav>
+</header>
+
+<!-- ALERT BANNER -->
+<div class="alert-banner">
+  <span class="alert-badge">⚠ PERINGATAN DINI</span>
+  <div class="alert-scroll">
+    <span>Potensi Hujan Lebat disertai Petir di Wilayah Sumatera Selatan, Jawa Barat, Kalimantan Timur, dan Sulawesi Selatan pada 10–11 April 2025 &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp; Waspada Gelombang Tinggi 2.5–4.0 m di Laut Jawa dan Selat Makassar &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp; Siaga Banjir di DAS Ciliwung dan DAS Bengawan Solo</span>
+  </div>
+</div>
+
+<!-- HERO WEATHER STRIP -->
+<div class="hero-strip">
+  <div class="hero-city">
+    <div class="city-icon">⛅</div>
+    <div class="city-temp">29<sup>°</sup></div>
+    <div class="city-name">Jakarta</div>
+    <div class="city-cond">Berawan</div>
+  </div>
+  <div class="divider-v"></div>
+  <div class="hero-city">
+    <div class="city-icon">🌧</div>
+    <div class="city-temp">24<sup>°</sup></div>
+    <div class="city-name">Bandung</div>
+    <div class="city-cond">Hujan Lebat</div>
+  </div>
+  <div class="divider-v"></div>
+  <div class="hero-city">
+    <div class="city-icon">🌤</div>
+    <div class="city-temp">32<sup>°</sup></div>
+    <div class="city-name">Surabaya</div>
+    <div class="city-cond">Cerah Berawan</div>
+  </div>
+  <div class="divider-v"></div>
+  <div class="hero-city">
+    <div class="city-icon">🌦</div>
+    <div class="city-temp">27<sup>°</sup></div>
+    <div class="city-name">Palembang</div>
+    <div class="city-cond">Hujan Ringan</div>
+  </div>
+  <div class="divider-v"></div>
+  <div class="hero-city">
+    <div class="city-icon">☀</div>
+    <div class="city-temp">34<sup>°</sup></div>
+    <div class="city-name">Makassar</div>
+    <div class="city-cond">Cerah</div>
+  </div>
+  <div class="divider-v"></div>
+  <div class="hero-city">
+    <div class="city-icon">⛈</div>
+    <div class="city-temp">26<sup>°</sup></div>
+    <div class="city-name">Medan</div>
+    <div class="city-cond">Badai Petir</div>
+  </div>
+  <div class="divider-v"></div>
+  <div class="hero-city">
+    <div class="city-icon">🌥</div>
+    <div class="city-temp">28<sup>°</sup></div>
+    <div class="city-name">Denpasar</div>
+    <div class="city-cond">Mendung</div>
+  </div>
+  <div class="divider-v"></div>
+  <div class="hero-city">
+    <div class="city-icon">🌤</div>
+    <div class="city-temp">30<sup>°</sup></div>
+    <div class="city-name">Yogyakarta</div>
+    <div class="city-cond">Cerah Berawan</div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrap">
+  <div class="content-col">
+
+    <!-- CUACA HARI INI -->
+    <p class="section-title">Prakiraan Cuaca Hari Ini — Palembang</p>
+    <div class="weather-main">
+      <div class="weather-main-header">
+        <div>
+          <div class="location">📍 Sumatera Selatan, Indonesia</div>
+          <div class="city">Kota Palembang</div>
+          <div class="date">Kamis, 10 April 2025 &nbsp;|&nbsp; 09:00 WIB</div>
+          <div style="margin-top:1rem; font-size:2.5rem;">🌦</div>
+          <div class="cond-label" style="margin-top:.5rem;">Hujan Ringan — Kemungkinan Berlanjut</div>
+        </div>
+        <div style="text-align:right">
+          <div class="big-temp">27<sup>°</sup></div>
+          <div style="font-size:.8rem; opacity:.7; margin-top:.3rem;">Terasa seperti 30°C</div>
+        </div>
+      </div>
+      <div class="weather-details">
+        <div class="weather-detail-item">
+          <div class="d-label">Kelembapan</div>
+          <div class="d-value">84<span class="d-unit">%</span></div>
+        </div>
+        <div class="weather-detail-item">
+          <div class="d-label">Kecepatan Angin</div>
+          <div class="d-value">18<span class="d-unit"> km/j</span></div>
+        </div>
+        <div class="weather-detail-item">
+          <div class="d-label">Jarak Pandang</div>
+          <div class="d-value">6<span class="d-unit"> km</span></div>
+        </div>
+        <div class="weather-detail-item">
+          <div class="d-label">Curah Hujan</div>
+          <div class="d-value">12<span class="d-unit"> mm</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORECAST 5 HARI -->
+    <p class="section-title">Prakiraan 5 Hari ke Depan</p>
+    <div class="forecast-row">
+      <div class="forecast-card today">
+        <div class="f-day">Hari Ini</div>
+        <div class="f-icon">🌦</div>
+        <div class="f-temp-hi">27°</div>
+        <div class="f-temp-lo">23° min</div>
+        <div class="f-cond">Hujan Ringan</div>
+      </div>
+      <div class="forecast-card">
+        <div class="f-day">Jum</div>
+        <div class="f-icon">🌧</div>
+        <div class="f-temp-hi">26°</div>
+        <div class="f-temp-lo">22° min</div>
+        <div class="f-cond">Hujan Sedang</div>
+      </div>
+      <div class="forecast-card">
+        <div class="f-day">Sab</div>
+        <div class="f-icon">⛅</div>
+        <div class="f-temp-hi">29°</div>
+        <div class="f-temp-lo">24° min</div>
+        <div class="f-cond">Berawan</div>
+      </div>
+      <div class="forecast-card">
+        <div class="f-day">Min</div>
+        <div class="f-icon">🌤</div>
+        <div class="f-temp-hi">31°</div>
+        <div class="f-temp-lo">25° min</div>
+        <div class="f-cond">Cerah Berawan</div>
+      </div>
+      <div class="forecast-card">
+        <div class="f-day">Sen</div>
+        <div class="f-icon">☀</div>
+        <div class="f-temp-hi">33°</div>
+        <div class="f-temp-lo">26° min</div>
+        <div class="f-cond">Cerah</div>
+      </div>
+    </div>
+
+    <!-- ANGIN -->
+    <p class="section-title">Kondisi Angin</p>
+    <div class="wind-card">
+      <div class="wind-map">
+        <div class="wind-line" style="top:30%; width:60%; animation-delay:0s;"></div>
+        <div class="wind-line" style="top:50%; width:80%; animation-delay:1.2s;"></div>
+        <div class="wind-line" style="top:65%; width:50%; animation-delay:2.4s;"></div>
+        <div class="wind-line" style="top:45%; width:70%; animation-delay:.6s;"></div>
+        <div class="wind-line" style="top:75%; width:40%; animation-delay:1.8s;"></div>
+        <span class="wm-label">Peta Angin Regional</span>
+      </div>
+      <div class="wind-info">
+        <div class="wind-stat">
+          <div class="ws-label">Arah Angin</div>
+          <div class="ws-val">↙ Barat Daya</div>
+        </div>
+        <div class="wind-stat">
+          <div class="ws-label">Kecepatan</div>
+          <div class="ws-val">18 km/j</div>
+        </div>
+        <div class="wind-stat">
+          <div class="ws-label">Hembus Maks.</div>
+          <div class="ws-val">34 km/j</div>
+        </div>
+        <div class="wind-stat">
+          <div class="ws-label">Tekanan Udara</div>
+          <div class="ws-val">1008 hPa</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GEMPA TERKINI -->
+    <p class="section-title">Gempa Bumi Terkini</p>
+    <div class="quake-card">
+      <div class="quake-card-header">
+        <span>🌍</span>
+        <h3>Aktivitas Seismik — Update Real-time</h3>
+        <span class="badge">LIVE</span>
+      </div>
+      <div class="quake-item">
+        <div class="quake-mag mag-mid">5.1</div>
+        <div class="quake-info">
+          <div class="qi-loc">124 km Barat Laut Ternate, Maluku Utara</div>
+          <div class="qi-time">10 Apr 2025 &nbsp;|&nbsp; 07:42:13 WIB</div>
+          <div class="qi-depth">Kedalaman: 45 km &nbsp;·&nbsp; Tidak berpotensi tsunami</div>
+        </div>
+        <div class="quake-arrow">›</div>
+      </div>
+      <div class="quake-item">
+        <div class="quake-mag mag-low">3.7</div>
+        <div class="quake-info">
+          <div class="qi-loc">22 km Tenggara Sukabumi, Jawa Barat</div>
+          <div class="qi-time">10 Apr 2025 &nbsp;|&nbsp; 05:18:40 WIB</div>
+          <div class="qi-depth">Kedalaman: 12 km &nbsp;·&nbsp; Tidak berpotensi tsunami</div>
+        </div>
+        <div class="quake-arrow">›</div>
+      </div>
+      <div class="quake-item">
+        <div class="quake-mag mag-high">6.3</div>
+        <div class="quake-info">
+          <div class="qi-loc">87 km Selatan Kepulauan Mentawai, Sumbar</div>
+          <div class="qi-time">09 Apr 2025 &nbsp;|&nbsp; 22:05:57 WIB</div>
+          <div class="qi-depth">Kedalaman: 30 km &nbsp;·&nbsp; ⚠ Dipantau potensi tsunami</div>
+        </div>
+        <div class="quake-arrow">›</div>
+      </div>
+      <div class="quake-item">
+        <div class="quake-mag mag-low">4.2</div>
+        <div class="quake-info">
+          <div class="qi-loc">56 km Timur Laut Manokwari, Papua Barat</div>
+          <div class="qi-time">09 Apr 2025 &nbsp;|&nbsp; 18:33:22 WIB</div>
+          <div class="qi-depth">Kedalaman: 68 km &nbsp;·&nbsp; Tidak berpotensi tsunami</div>
+        </div>
+        <div class="quake-arrow">›</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- UV INDEX -->
+    <div class="uv-card">
+      <div class="uv-label">Indeks UV — Palembang</div>
+      <div class="uv-num">8</div>
+      <div class="uv-level">Sangat Tinggi</div>
+      <div class="uv-tip">Gunakan tabir surya SPF 30+ dan hindari paparan langsung antara pukul 10.00–15.00 WIB.</div>
+    </div>
+
+    <!-- KUALITAS UDARA -->
+    <div class="quality-card">
+      <p class="section-title">Kualitas Udara (AQI)</p>
+      <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+        <div style="font-size:2.5rem; font-weight:800; color:#f57c00;">87</div>
+        <div>
+          <div style="font-size:.9rem; font-weight:700; color:#f57c00;">Sedang</div>
+          <div style="font-size:.72rem; color:var(--gray-400);">Tidak direkomendasikan untuk kelompok sensitif</div>
+        </div>
+      </div>
+      <div class="aqi-bar-wrap">
+        <div class="aqi-bar-label"><span>PM2.5</span><span style="font-family:var(--mono); font-size:.7rem;">42 µg/m³</span></div>
+        <div class="aqi-bar-track"><div class="aqi-bar-fill" style="width:55%; background:linear-gradient(90deg,#43a047,#ffc107);"></div></div>
+      </div>
+      <div class="aqi-bar-wrap">
+        <div class="aqi-bar-label"><span>PM10</span><span style="font-family:var(--mono); font-size:.7rem;">68 µg/m³</span></div>
+        <div class="aqi-bar-track"><div class="aqi-bar-fill" style="width:45%; background:linear-gradient(90deg,#43a047,#ffc107);"></div></div>
+      </div>
+      <div class="aqi-bar-wrap">
+        <div class="aqi-bar-label"><span>O₃ (Ozon)</span><span style="font-family:var(--mono); font-size:.7rem;">38 µg/m³</span></div>
+        <div class="aqi-bar-track"><div class="aqi-bar-fill" style="width:30%; background:#43a047;"></div></div>
+      </div>
+      <div class="aqi-bar-wrap">
+        <div class="aqi-bar-label"><span>CO</span><span style="font-family:var(--mono); font-size:.7rem;">0.8 ppm</span></div>
+        <div class="aqi-bar-track"><div class="aqi-bar-fill" style="width:20%; background:#43a047;"></div></div>
+      </div>
+    </div>
+
+    <!-- DATA IKLIM -->
+    <div class="iklim-card">
+      <p class="section-title">Data Klimatologi Bulan Ini</p>
+      <div class="iklim-row">
+        <span class="ik-label">Suhu Rata-rata</span>
+        <span class="ik-val">27.4 °C</span>
+      </div>
+      <div class="iklim-row">
+        <span class="ik-label">Suhu Maks.</span>
+        <span class="ik-val">35.1 °C</span>
+      </div>
+      <div class="iklim-row">
+        <span class="ik-label">Suhu Min.</span>
+        <span class="ik-val">22.0 °C</span>
+      </div>
+      <div class="iklim-row">
+        <span class="ik-label">Total Curah Hujan</span>
+        <span class="ik-val">187 mm</span>
+      </div>
+      <div class="iklim-row">
+        <span class="ik-label">Hari Hujan</span>
+        <span class="ik-val">14 hari</span>
+      </div>
+      <div class="iklim-row">
+        <span class="ik-label">Kelembapan Rata-rata</span>
+        <span class="ik-val">81 %</span>
+      </div>
+      <div class="iklim-row">
+        <span class="ik-label">Penyinaran Matahari</span>
+        <span class="ik-val">48 %</span>
+      </div>
+    </div>
+
+    <!-- BERITA -->
+    <div class="news-card">
+      <div style="padding:1rem 1.5rem; border-bottom:1px solid var(--gray-100);">
+        <p class="section-title" style="margin:0;">Berita &amp; Pengumuman</p>
+      </div>
+      <div class="news-item">
+        <div class="news-dot"></div>
+        <div class="news-text">
+          <div class="nt-title">BMKG Rilis Peta Prakiraan Musim Kemarau 2025 untuk Seluruh Wilayah Indonesia</div>
+          <div class="nt-date">10 Apr 2025</div>
+        </div>
+      </div>
+      <div class="news-item">
+        <div class="news-dot"></div>
+        <div class="news-text">
+          <div class="nt-title">Peningkatan Aktivitas Gunungapi Ibu di Maluku Utara: Status Waspada Level III</div>
+          <div class="nt-date">09 Apr 2025</div>
+        </div>
+      </div>
+      <div class="news-item">
+        <div class="news-dot"></div>
+        <div class="news-text">
+          <div class="nt-title">Fenomena La Niña Diprediksi Melemah, Curah Hujan Berangsur Normal Mulai Mei</div>
+          <div class="nt-date">08 Apr 2025</div>
+        </div>
+      </div>
+      <div class="news-item">
+        <div class="news-dot"></div>
+        <div class="news-text">
+          <div class="nt-title">BMKG Luncurkan Sistem Deteksi Dini Tsunami Generasi Baru di 50 Stasiun</div>
+          <div class="nt-date">07 Apr 2025</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="#">Beranda</a>
+    <a href="#">Tentang BMKG</a>
+    <a href="#">Kontak</a>
+    <a href="#">Kebijakan Privasi</a>
+    <a href="#">Disclaimer</a>
+    <a href="#">Peta Situs</a>
+    <a href="#">Karir</a>
+    <a href="#">PPID</a>
+  </div>
+  <strong>Badan Meteorologi, Klimatologi, dan Geofisika (BMKG)</strong><br>
+  Jl. Angkasa I No.2, Kemayoran, Jakarta Pusat 10720 &nbsp;|&nbsp; Telp: (021) 4246321 &nbsp;|&nbsp; Fax: (021) 4246703<br>
+  <span style="font-size:.68rem; opacity:.6; margin-top:.5rem; display:block;">
+    ⚠ Ini adalah halaman simulasi/gadungan untuk keperluan edukasi dan desain. Bukan situs resmi BMKG.
+  </span>
+  <span style="font-size:.68rem; opacity:.5;">© 2025 BMKG — Melayani, Melindungi, Menyelamatkan</span>
+</footer>
+
+</body>
+</html>
